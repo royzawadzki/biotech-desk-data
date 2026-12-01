@@ -45,6 +45,14 @@ def prices():
     out = {"asOf": NOW, "source": "yfinance", "q": q, "closes": closes, "missing": missing}
     with open("data/prices.json", "w") as f:
         json.dump(out, f, separators=(",", ":"))
+    # Small file the dashboard reads every run: latest quote + last 6 closes per ticker.
+    lines = [f"asOf {NOW}", "SYM|last|prevClose|pct|lastBarDate|recentCloses(date=close;...)"]
+    for s_, v in sorted(q.items()):
+        rc = ";".join(f"{d}={c}" for d, c in list(closes[s_].items())[-6:])
+        lines.append(f"{s_}|{v['p']}|{v['pc']}|{v['pct']}|{v['d']}|{rc}")
+    lines.append("missing " + ",".join(missing))
+    with open("data/quotes.txt", "w") as f:
+        f.write("\n".join(lines) + "\n")
     print(f"prices: {len(q)} ok, missing {missing}")
 
 
